@@ -1,0 +1,452 @@
+hello
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Communication Requests</title>
+<style>
+/* Matches the KU Visual Communication survey styles: KU blue/crimson, system font, white question cards on light gray. */
+:root{color-scheme:light;--blue:#0051BA;--blue-dark:#003a86;--crimson:#E8000D;--ink:#1b1f24;--muted:#5b6470;--line:#dde2e8;--bg:#f4f6f9;--card:#ffffff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+a{color:var(--blue)}a:hover{color:var(--blue-dark)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header.top{border-top:6px solid var(--blue);background:var(--card);padding:28px 24px 0;border-radius:0 0 10px 10px;margin:0 0 20px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--crimson);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;margin:0 0 6px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;color:var(--blue-dark)}
+.sub{color:var(--muted);margin:0 0 18px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin:0 -24px;padding:0 24px;border-top:1px solid var(--line)}
+nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 14px;text-decoration:none;color:var(--muted);font-weight:650;border-bottom:3px solid transparent}
+nav a:hover{color:var(--blue-dark)}
+nav a[aria-current=page]{color:var(--blue-dark);border-bottom-color:var(--blue)}
+main{padding:0 0 64px}
+.view[hidden]{display:none}
+/* form */
+form{display:grid;gap:14px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 24px}
+.f label:not(.box),.legend{display:block;font-weight:650;font-size:17px;margin-bottom:8px}
+.req{color:var(--crimson);margin-left:2px}
+.cap[hidden]{display:none}.cap{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:2px}
+input[type=text],input[type=email],input[type=url],input[type=date],input[type=password],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #b9c2cd;border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.row2[hidden]{display:none}.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.time{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+.boxes{display:grid;gap:2px}
+.box{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:44px;margin:0 -10px}
+.boxes.inline{display:flex;flex-wrap:wrap;gap:2px 28px}
+.boxes.inline .box{margin:0 -10px}
+.box:hover{background:#eef3fb}
+.box input{accent-color:var(--blue);width:17px;height:17px;flex:none;margin:0}
+.err{color:var(--crimson);font-size:14px;margin-top:8px;display:none}
+.f.bad{border-color:var(--crimson);box-shadow:0 0 0 2px rgba(232,0,13,.12)}
+.f.bad .err{display:block}
+.actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding-top:6px}
+button,.btn{font:inherit;font-weight:650;min-height:44px;padding:0 22px;border-radius:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:hover{background:#eef3fb}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;padding:13px 26px}
+button.pri:hover{background:var(--blue-dark)}
+button:disabled{opacity:.55;cursor:default}
+.note{padding:12px 16px;border-radius:8px;background:#eef3fb;border:1px solid #c5d6ee;margin-bottom:14px}
+.note.bad{background:#fdecee;border-color:#f5b5ba;color:#8a0008}
+.hp{position:absolute;left:-9999px}
+#extra,#weekExtra,#photoQ,#notesQ,#eventQ,#schQ,#oppQ{display:contents}#extra[hidden],#weekExtra[hidden],#photoQ[hidden],#notesQ[hidden],#eventQ[hidden],#schQ[hidden],#oppQ[hidden],.f[hidden]{display:none}
+.drop{display:grid;place-items:center;gap:2px;text-align:center;padding:28px 16px;border:2px dashed #b9c2cd;border-radius:10px;background:#f8fafc;cursor:pointer;color:var(--muted);font-size:14px;position:relative}
+.drop:hover,.drop.over{border-color:var(--blue);background:#eef3fb}
+.drop:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.drop .dz{font-weight:650;font-size:16px;color:var(--ink)}
+.drop u{color:var(--blue)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.thumbs,.gallery{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.thumbs:empty{display:none}
+.thumbs li{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eef1f5;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs button{position:absolute;top:4px;right:4px;min-height:32px;width:32px;padding:0;justify-content:center;border-radius:50%;background:rgba(255,255,255,.94);font-size:20px;line-height:1}
+#phErr{display:none}
+@media(max-width:600px){h1{font-size:23px}.row2{grid-template-columns:1fr}.f{padding-left:16px;padding-right:16px}}
+.wrapmsg{margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">School of Architecture &amp; Design</p>
+  <h1 id="title">Communication Request</h1>
+  <p class="sub" id="subtitle">Request Communications coverage for a review, event or other happening.</p>
+  <nav aria-label="Views">
+    <a href="#request" id="navForm">Coverage Request</a>
+    <a href="#week-ahead" id="navWeek">Week Ahead Submission</a>
+      </nav>
+</header>
+
+<main class="wrap">
+  <!-- FORM -->
+  <section class="view" id="vForm">
+    <div id="formMsg" class="note" hidden></div>
+    <form id="form" novalidate>
+      <input type="text" id="website" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="row2">
+        <div class="f" id="f-name"><label for="name">Your Name<span class="req">*</span></label>
+          <input type="text" id="name" autocomplete="name"><div class="err">Please enter your name.</div></div>
+        <div class="f" id="f-email"><label for="email">Email address<span class="req">*</span></label>
+          <input type="email" id="email" autocomplete="email"><div class="err">Please enter a valid email address.</div></div>
+      </div>
+
+      <div class="f">
+        <span class="legend" id="roleLbl">I am</span>
+        <div class="boxes inline" role="radiogroup" aria-labelledby="roleLbl">
+          <label class="box"><input type="radio" name="role" value="Faculty"><span>Faculty</span></label>
+          <label class="box"><input type="radio" name="role" value="Staff"><span>Staff</span></label>
+          <label class="box"><input type="radio" name="role" value="Student"><span>Student</span></label>
+        </div>
+      </div>
+
+      <div class="f" id="f-kind" hidden>
+        <span class="legend" id="kindLbl">I am submitting<span class="req">*</span></span>
+        <div class="boxes inline" role="radiogroup" aria-labelledby="kindLbl">
+          <label class="box"><input type="radio" name="kind" value="event"><span>Upcoming event</span></label>
+          <label class="box"><input type="radio" name="kind" value="scholarship"><span>Scholarships</span></label>
+          <label class="box"><input type="radio" name="kind" value="opportunity"><span>Internships &amp; opportunities</span></label>
+        </div>
+        <div class="err">Please choose what you’re submitting.</div>
+      </div>
+
+      <div id="schQ" hidden>
+      <div class="f" id="f-sch"><label for="schName">Name of Scholarship<span class="req">*</span></label>
+        <input type="text" id="schName" maxlength="200"><div class="err">Please enter the name of the scholarship.</div></div>
+      <div class="f" id="f-dl"><label for="schDl">Scholarship Deadline<span class="req">*</span></label>
+        <input type="date" id="schDl"><div class="err">Please choose the scholarship deadline.</div></div>
+      <div class="f"><label for="schUrl">URL<span class="cap">Provide a URL, if applicable.</span></label>
+        <input type="url" id="schUrl" maxlength="500" placeholder="https://"></div>
+      </div>
+
+      <div id="oppQ" hidden>
+      <div class="f" id="f-co"><label for="oppCo">Affiliated company<span class="req">*</span></label>
+        <input type="text" id="oppCo" maxlength="200"><div class="err">Please enter the affiliated company.</div></div>
+      <div class="f" id="f-odl"><label for="oppDl">Application Deadline<span class="req">*</span></label>
+        <input type="date" id="oppDl"><div class="err">Please choose the application deadline.</div></div>
+      <div class="f"><label for="oppUrl">URL<span class="cap">Provide a URL, if applicable.</span></label>
+        <input type="url" id="oppUrl" maxlength="500" placeholder="https://"></div>
+      </div>
+
+      <div id="eventQ">
+      <div class="f"><label for="contact"><span id="contactLbl">Contact Name</span><span class="cap" id="contactCap">Only if different from your name</span></label>
+        <input type="text" id="contact"></div>
+
+      <div class="f" id="f-when" hidden>
+        <span class="legend" id="whenLbl">Is this an upcoming event or a past event?<span class="req">*</span></span>
+        <div class="boxes inline" role="radiogroup" aria-labelledby="whenLbl">
+          <label class="box"><input type="radio" name="when" value="Upcoming event"><span>Upcoming event</span></label>
+          <label class="box"><input type="radio" name="when" value="Past event"><span>Past event</span></label>
+        </div>
+        <div class="err">Please choose upcoming or past.</div>
+      </div>
+
+      <div class="f" id="f-desc"><label for="desc"><span id="descLbl">Short description of review, event, etc.</span><span class="req">*</span></label>
+        <textarea id="desc" maxlength="2000"></textarea><div class="err">Please add a short description.</div></div>
+
+      <div class="f" id="f-date"><label for="date">Date of the Event<span class="req">*</span></label>
+        <input type="date" id="date"><div class="err">Please choose a date.</div></div>
+
+      <div class="f" id="f-photo" hidden>
+        <span class="legend" id="photoLbl">Do you need a photographer?<span class="req">*</span></span>
+        <div class="boxes inline" role="radiogroup" aria-labelledby="photoLbl">
+          <label class="box"><input type="radio" name="photo" value="Yes"><span>Yes</span></label>
+          <label class="box"><input type="radio" name="photo" value="No"><span>No</span></label>
+        </div>
+        <div class="err">Please answer yes or no.</div>
+      </div>
+
+      <div class="f" id="f-arrive" hidden>
+        <span class="legend" id="arriveLbl">Please Arrive<span class="cap">If nothing is selected, comms staff will arrive at the beginning of the event.</span></span>
+        <div class="boxes inline" role="radiogroup" aria-labelledby="arriveLbl">
+          <label class="box"><input type="radio" name="arrive" value="At the start"><span>At the start</span></label>
+          <label class="box"><input type="radio" name="arrive" value="Anytime"><span>Anytime</span></label>
+          <label class="box"><input type="radio" name="arrive" value="Towards the end"><span>Towards the end</span></label>
+        </div>
+      </div>
+
+      <div class="row2" id="r-time">
+        <div class="f" id="f-start"><label for="sH">Start Time<span class="req">*</span></label>
+          <div class="time"><select id="sH" aria-label="Start hour"></select><select id="sM" aria-label="Start minutes"></select></div>
+          <div class="err">Please choose a start time.</div></div>
+        <div class="f" id="f-end"><label for="eH">End Time<span class="req">*</span></label>
+          <div class="time"><select id="eH" aria-label="End hour"></select><select id="eM" aria-label="End minutes"></select></div>
+          <div class="err" id="endErr">Please choose an end time.</div></div>
+      </div>
+
+      <div class="row2" id="r-loc">
+        <div class="f" id="f-bldg"><label for="bldg">Building<span class="req">*</span></label>
+          <select id="bldg"><option value="">Choose a building</option><option>CDR</option><option>Chalmers Hall</option><option>East Hills</option><option>Malott Hall</option><option>Marvin Hall</option><option>Marvin Studios</option><option>Snow Hall</option><option>Wescoe Hall</option><option>Other</option><option>Online</option></select>
+          <input type="text" id="bldgOther" maxlength="120" placeholder="Building or place name" aria-label="Other building or place name" style="margin-top:8px" hidden><div class="err">Please choose a building.</div></div>
+        <div class="f" id="f-room"><label for="room"><span id="roomLbl">Room Number</span><span class="req" id="roomReq">*</span><span class="cap" id="roomCap">Leave blank for Other and Online.</span></label>
+          <input type="text" id="room" maxlength="200"><div class="err" id="roomErr">Please enter a room number.</div></div>
+      </div>
+      </div>
+
+      <div id="weekExtra" hidden>
+      <div class="f"><label for="links">Links<span class="cap">Please include any relevant links</span></label>
+        <textarea id="links" maxlength="2000" style="min-height:70px"></textarea></div>
+
+      <div class="f" id="f-social">
+        <span class="legend" id="postLbl">Would you like us to share this on social media?<span class="req">*</span></span>
+        <div class="boxes inline" role="radiogroup" aria-labelledby="postLbl">
+          <label class="box"><input type="radio" name="social" value="Yes"><span>Yes</span></label>
+          <label class="box"><input type="radio" name="social" value="No"><span>No</span></label>
+        </div>
+        <div class="err">Please answer yes or no.</div>
+      </div>
+
+      <div class="f">
+        <span class="legend" id="grLbl">Do you have graphic images or posts ready to share?<span class="cap">If yes, upload them below.</span></span>
+        <div class="boxes inline" role="radiogroup" aria-labelledby="grLbl">
+          <label class="box"><input type="radio" name="graphics" value="Yes"><span>Yes</span></label>
+          <label class="box"><input type="radio" name="graphics" value="No"><span>No</span></label>
+        </div>
+      </div>
+      </div>
+
+      <div id="extra">
+
+      <div class="f" id="f-expect">
+        <span class="legend" id="expLbl"><span id="expTxt">How would you like this shared?</span><span class="cap">Check all that apply</span></span>
+        <div class="boxes" role="group" aria-labelledby="expLbl">
+          <label class="box"><input type="checkbox" name="expect" value="Social Media Post"><span>Social Media Post</span></label>
+          <label class="box"><input type="checkbox" name="expect" value="Blog Post"><span>Blog Post</span></label>
+          <label class="box"><input type="checkbox" name="expect" value="News Release"><span>News Release</span></label>
+        </div>
+      </div>
+
+
+      </div>
+
+      <div id="photoQ">
+      <div class="f" id="f-timing">
+        <span class="legend" id="timLbl">When should this be posted?<span class="cap">Communications sets final posting dates, and we’ll aim to get as close to your preference as we can.</span></span>
+        <div class="boxes" role="radiogroup" aria-labelledby="timLbl">
+          <label class="box"><input type="radio" name="timing" value="Right away (within a few days)"><span>Right away (within a few days)</span></label>
+          <label class="box"><input type="radio" name="timing" value="Next week"><span>Next week</span></label>
+          <label class="box"><input type="radio" name="timing" value="Sometime this month"><span>Sometime this month</span></label>
+          <label class="box"><input type="radio" name="timing" value="No rush, whenever there’s an opening"><span>No rush, whenever there’s an opening</span></label>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="f" id="f-up">
+        <span class="legend" id="phLbl">Do you have photos of the event?<span class="cap">Or graphics for a social post. Upload up to 10 JPGs.</span></span>
+        <label class="drop" id="drop">
+          <input type="file" id="photos" class="vh" accept="image/jpeg,.jpg,.jpeg" multiple aria-labelledby="phLbl">
+          <span class="dz">Drag and drop photos here</span>
+          <span id="dzSub">or <u>choose files</u> · JPG only, up to 10</span>
+        </label>
+        <ul class="thumbs" id="thumbs"></ul>
+        <div class="err" id="phErr"></div>
+      </div>
+
+      <div class="f" id="f-link" hidden>
+        <label for="artLink">Link to photos or video<span class="cap">A shared folder (OneDrive, Box), YouTube or similar. Photos, a link, or both work.</span></label>
+        <input type="url" id="artLink" maxlength="500" placeholder="https://">
+        <div class="err">Please add at least one photo or a link to photos or video.</div>
+      </div>
+
+      <div id="notesQ">
+      <div class="f"><label for="notes">Additional Information<span class="cap">Special requests, who or what to capture, names to spell correctly, social handles to tag, a day-of contact number, parking or entry details.</span></label>
+        <textarea id="notes" maxlength="4000" placeholder="Anything else we should know?"></textarea></div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="pri" id="submitBtn">Submit request</button>
+        <span class="cap" style="margin:0"><span class="req">*</span> Required</span>
+      </div>
+    </form>
+  </section>
+</main>
+
+<script>
+{
+/* Where the form sends its answers: the Google Apps Script web app URL (see SETUP.md) */
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzv_v85KWVuKyNvTYEvp3kc1Sn7SIJUZU4ZjCIW3gX_BI0IKanW8yWp0qKcDjMzklKVPQ/exec';
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const fmtH=h=>(h%12||12)+(h<12?' am':' pm');
+const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr=()=>dstr(new Date());
+
+/* time pulldowns: start 8am-9pm, end 8:30am-9:30pm */
+const hours=[];for(let h=8;h<=21;h++)hours.push(h);
+const hourOpts='<option value="">Hour</option>'+hours.map(h=>`<option value="${h}">${fmtH(h)}</option>`).join('');
+const minOpts='<option value="00">:00</option><option value="30">:30</option>';
+$('#sH').innerHTML=hourOpts;$('#eH').innerHTML=hourOpts;$('#sM').innerHTML=minOpts;$('#eM').innerHTML=minOpts;
+$('#eM').value='30';
+/* the date picker allows future dates, or past dates once "Past event" is chosen */
+const setDateLimits=()=>{const past=mode!=='week'&&whenNow()==='Past event';$('#date').min=past?'':todayStr();$('#date').max=past?todayStr():''};
+
+/* two tabs: #request (default) and #week-ahead */
+let mode='request';
+const heads={request:['Coverage Request','Request Communications coverage for a review, event or other happening.'],
+  week:['Week Ahead Submission','Add your event, scholarship or opportunity to the Week Ahead.']};
+function route(){
+  const m=location.hash==='#week-ahead'?'week':'request';
+  for(const [id,on] of [['navForm',m==='request'],['navWeek',m==='week']])
+    on?$('#'+id).setAttribute('aria-current','page'):$('#'+id).removeAttribute('aria-current');
+  $('#title').textContent=heads[m][0];$('#subtitle').textContent=heads[m][1];
+  if(m!==mode){mode=m;$('#formMsg').hidden=true;document.querySelectorAll('.f.bad').forEach(f=>f.classList.remove('bad'))}
+  const wk=mode==='week';
+  applyVis();
+  $('#contactLbl').textContent=wk?'Event Title':'Contact Name';
+  $('#contactCap').textContent=wk?'(workshop, speaker, event)':'Only if different from your name';
+  $('#descLbl').textContent=wk?'Description for Week Ahead Email':'Short description of review, event, etc.';
+  $('#phLbl').firstChild.textContent=wk?'Do you have photos or graphics?':'Do you have photos of the event?';
+  $('#submitBtn').textContent=wk?'Submit to Week Ahead':'Submit request';
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+/* form */
+const show=(id,bad)=>$('#'+id).classList.toggle('bad',bad);
+const kindNow=()=>document.querySelector('input[name=kind]:checked')?.value||'';
+const whenNow=()=>document.querySelector('input[name=when]:checked')?.value||'';
+function applyVis(){
+  const wk=mode==='week',k=wk?kindNow():'';
+  const w=wk?'':whenNow(),up=w==='Upcoming event',past=w==='Past event';
+  $('#extra').hidden=wk||!w;$('#photoQ').hidden=wk||!w;$('#notesQ').hidden=wk||!w;
+  $('#f-desc').hidden=!wk&&!w;$('#f-date').hidden=!wk&&!w;
+  $('#r-time').hidden=!wk&&!up;$('#r-loc').hidden=!wk&&!up;
+  $('#f-kind').hidden=!wk;
+  $('#eventQ').hidden=wk&&k!=='event';$('#weekExtra').hidden=k!=='event';
+  $('#schQ').hidden=k!=='scholarship';$('#oppQ').hidden=k!=='opportunity';
+  $('#f-up').hidden=wk?k!=='event':!past;
+  $('#f-link').hidden=wk||!past;
+  $('#f-photo').hidden=!up;$('#f-when').hidden=wk;setDateLimits();
+  $('#f-arrive').hidden=!up||document.querySelector('input[name=photo]:checked')?.value!=='Yes';
+}
+document.querySelectorAll('input[name=kind],input[name=photo],input[name=when]').forEach(i=>i.addEventListener('change',applyVis));
+/* Building: campus buildings need a room; Other opens a name box (room optional); Online turns the room box into an optional meeting link */
+const locMode=()=>{const b=$('#bldg').value;return !b?'':b==='Other'?'other':b==='Online'?'online':'campus'};
+function applyLoc(){
+  const lm=locMode();
+  $('#bldgOther').hidden=lm!=='other';
+  $('#roomLbl').textContent=lm==='online'?'Meeting link':'Room Number';
+  $('#roomReq').hidden=lm==='online'||lm==='other';
+  $('#roomCap').textContent=lm==='online'?'Optional. If you’d like us to attend virtually, include the link.':lm==='other'?'Optional for off-campus places.':'Leave blank for Other and Online.';
+  $('#room').placeholder=lm==='online'?'https://':'';
+}
+$('#bldg').addEventListener('change',applyLoc);
+
+/* photos: chosen or dropped, shown as thumbnails, shrunk, and sent along with the answers (attached to the email, never saved) */
+const MAXP=10,MAX_TOTAL=15e6;let photos=[];
+const phErr=t=>{const e=$('#phErr');e.textContent=t||'';e.style.display=t?'block':'none'};
+function renderThumbs(){
+  $('#thumbs').innerHTML=photos.map((p,i)=>`<li><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></li>`).join('');
+  $('#dzSub').innerHTML=photos.length?`${photos.length} of ${MAXP} added · <u>add more</u>`:`or <u>choose files</u> · JPG only, up to ${MAXP}`;
+}
+function addFiles(list){
+  let notJpg=0,over=0;
+  for(const f of list){
+    if(!(/^image\/jpe?g$/i.test(f.type)||/\.jpe?g$/i.test(f.name))){notJpg++;continue}
+    if(photos.length>=MAXP){over++;continue}
+    photos.push({file:f,url:URL.createObjectURL(f)});
+  }
+  renderThumbs();
+  phErr(notJpg?`${notJpg} file${notJpg>1?'s were':' was'} skipped. Only JPG photos can be added.`:over?`Only ${MAXP} photos can be added.`:'');
+  $('#f-up').classList.remove('bad');$('#f-link').classList.remove('bad');
+}
+function clearPhotos(){photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];renderThumbs();phErr('')}
+$('#photos').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+$('#thumbs').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const p=photos.splice(+b.dataset.i,1)[0];URL.revokeObjectURL(p.url);renderThumbs();phErr('')});
+const drop=$('#drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
+/* resize big phone photos to 1600px so a full set fits in one email */
+async function shrink(file){
+  try{
+    const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+    const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    if(s===1&&file.size<=1.2e6){bmp.close?.();return file}
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
+    let b=null;for(const q of [.85,.75,.65]){b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<=1.2e6)break}
+    return b||file;
+  }catch{return file}
+}
+const toB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(blob)});
+
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const wk=mode==='week',kind=wk?kindNow():'',when=wk?'':whenNow(),up=when==='Upcoming event',past=when==='Past event';
+  const ev=wk?kind==='event':!!when,full=wk?kind==='event':up;
+  const name=$('#name').value.trim(),email=$('#email').value.trim(),desc=$('#desc').value.trim(),date=$('#date').value;
+  const sH=$('#sH').value,eH=$('#eH').value;
+  const start=sH?pad(sH)+':'+$('#sM').value:'',end=eH?pad(eH)+':'+$('#eM').value:'';
+  show('f-name',!name);show('f-email',!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  show('f-kind',wk&&!kind);show('f-sch',kind==='scholarship'&&!$('#schName').value.trim());show('f-dl',kind==='scholarship'&&!$('#schDl').value);
+  show('f-co',kind==='opportunity'&&!$('#oppCo').value.trim());show('f-odl',kind==='opportunity'&&!$('#oppDl').value);
+  show('f-desc',ev&&!desc);show('f-date',ev&&!date);show('f-start',full&&(!start||toMin(start)>21*60));
+  let endMsg='';
+  if(!full)endMsg='';
+  else if(!end)endMsg='Please choose an end time.';
+  else if(toMin(end)<8*60+30||toMin(end)>21*60+30)endMsg='End time must be between 8:30 am and 9:30 pm.';
+  else if(start&&toMin(end)<=toMin(start))endMsg='End time must be after the start time.';
+  $('#endErr').textContent=endMsg;show('f-end',!!endMsg);
+  const arrive=document.querySelector('input[name=arrive]:checked')?.value||'',photo=document.querySelector('input[name=photo]:checked')?.value||'';
+  const room=$('#room').value.trim(),b=$('#bldg').value;
+  const timing=document.querySelector('input[name=timing]:checked')?.value||'';
+  const artLink=$('#artLink').value.trim();
+  show('f-when',!wk&&!when);const lm=locMode();
+  const roomBad=full&&((lm==='campus'&&!room)||(lm==='online'&&!!room&&!/^https?:\/\/\S+$/i.test(room)));
+  $('#roomErr').textContent=lm==='online'?'Please enter the meeting link as a web address starting with https://':'Please enter a room number.';
+  show('f-room',roomBad);show('f-bldg',full&&(!b||(b==='Other'&&!$('#bldgOther').value.trim())));
+  show('f-social',kind==='event'&&!document.querySelector('input[name=social]:checked'));show('f-photo',up&&!photo);
+  /* past events need at least one photo or an article link */
+  const needProof=past&&!photos.length&&!artLink;show('f-link',needProof);show('f-up',needProof);
+  const firstBad=document.querySelector('.f.bad input,.f.bad select,.f.bad textarea');
+  if(firstBad){firstBad.focus();return}
+  const msg=$('#formMsg');
+  const btn=$('#submitBtn');btn.disabled=true;btn.textContent='Submitting…';
+  const building=lm==='other'?$('#bldgOther').value.trim():lm==='online'?'Online':b;
+  const base={name,email,roles:[...document.querySelectorAll('input[name=role]:checked')].map(i=>i.value),website:$('#website').value};
+  const doc=!wk?{...base,type:'request',timing,contact:$('#contact').value.trim(),when,desc,date,start:up?start:'',end:up?end:'',arrive:up&&photo==='Yes'?arrive:'',photo:up?photo:'',
+      expect:[...document.querySelectorAll('input[name=expect]:checked')].map(i=>i.value),notes:$('#notes').value.trim(),room:up?room:'',building:up?building:'',locType:up?lm:'',link:past?artLink:''}
+    :kind==='scholarship'?{...base,type:'week',kind,schName:$('#schName').value.trim(),deadline:$('#schDl').value,url:$('#schUrl').value.trim()}
+    :kind==='opportunity'?{...base,type:'week',kind,company:$('#oppCo').value.trim(),deadline:$('#oppDl').value,url:$('#oppUrl').value.trim()}
+    :{...base,type:'week',kind,title:$('#contact').value.trim(),links:$('#links').value.trim(),social:document.querySelector('input[name=social]:checked')?.value||'',graphics:document.querySelector('input[name=graphics]:checked')?.value||'',room,building,locType:lm,desc,date,start,end};
+  try{
+    doc.photos=[];
+    if(!$('#f-up').hidden&&photos.length){
+      let total=0;
+      for(let i=0;i<photos.length;i++){
+        btn.textContent=`Preparing photo ${i+1} of ${photos.length}…`;
+        const blob=await shrink(photos[i].file);total+=blob.size;
+        if(total>MAX_TOTAL)throw Object.assign(new Error('Those photos are too large to send together. Please remove a few and try again.'),{status:400});
+        doc.photos.push({name:'photo'+(i+1)+'.jpg',data:await toB64(blob)});
+      }
+    }
+    btn.textContent='Submitting…';
+    if(/^PASTE_/.test(ENDPOINT))throw Object.assign(new Error('this form isn’t connected yet'),{status:0});
+    const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(doc)});
+    let j={};try{j=await r.json()}catch{}
+    if(!r.ok||!j.ok)throw Object.assign(new Error(j.error||('the server answered with code '+r.status)),{status:j.error?400:r.status});
+    clearPhotos();
+    $('#form').reset();$('#eM').value='30';applyLoc();applyVis();
+    msg.hidden=false;msg.className='note';
+    msg.textContent=`Thank you — your ${wk?'Week Ahead submission':'request'} was sent to Communications. A copy is on its way to ${email}.`;
+    window.scrollTo(0,0);
+  }catch(err){
+    msg.hidden=false;msg.className='note bad';
+    msg.textContent=err&&err.status===400?err.message:`Something went wrong sending your request: ${err&&err.message?err.message:'the server couldn’t be reached'}. Please try again.`;
+    window.scrollTo(0,0);
+  }finally{btn.disabled=false;btn.textContent=wk?'Submit to Week Ahead':'Submit request'}
+});
+document.querySelectorAll('#form input,#form select,#form textarea').forEach(el=>el.addEventListener('input',()=>el.closest('.f')?.classList.remove('bad')));
+route();
+}
+</script>
+</body>
+</html>
+ world `x` ${y}
